@@ -1,0 +1,23 @@
+! R4-LAE final configuration documentation
+! ---------------------------------------
+! This file records the verified final R4 routing state used by the completed lab.
+! The EVE-NG exported 7206VXR4.txt in the source archive reflected an earlier/stale
+! configuration, so it is not presented here as the final R4 running configuration.
+!
+hostname Router
+!
+interface FastEthernet0/0
+ ip address 172.16.20.2 255.255.255.252
+ no shutdown
+!
+interface Ethernet1/0
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+!
+ip route 0.0.0.0 0.0.0.0 172.16.20.1
+!
+! Verified in the lab:
+! FastEthernet0/0 = 172.16.20.2 up/up
+! Ethernet1/0     = 192.168.20.1 up/up
+! VPC6            = 192.168.20.10/24, gateway 192.168.20.1
+! End-to-end POM-to-LAE ping completed successfully.

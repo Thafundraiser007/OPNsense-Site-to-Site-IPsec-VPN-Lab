@@ -1,0 +1,110 @@
+OPNsense LAE - Sanitized Lab Configuration
+=======================================================
+
+This file is a human-readable, sanitized summary of the OPNsense backup.
+Sensitive values are removed or redacted.
+
+SYSTEM
+------
+Hostname: OPNsense
+Domain: internal
+Web GUI protocol: https
+
+INTERFACES
+----------
+WAN (WAN)
+  Device: vtnet2
+  IPv4: 10.0.0.2/30
+  Enabled: Yes
+LAN (LAN)
+  Device: vtnet0
+  IPv4: 192.168.138.201/24
+  Enabled: Yes
+OPT1 (LAE_TRANSIT)
+  Device: vtnet1
+  IPv4: 172.16.20.1/30
+  Enabled: Yes
+
+GATEWAYS
+--------
+No persistent custom gateways found.
+
+STATIC ROUTES
+-------------
+No persistent static route entries are present in the XML backup.
+Runtime-only lab route used during testing: 192.168.20.0/24 -> 172.16.20.2
+Note: this route was added from the shell during the lab and is not persisted in this backup.
+
+NAT
+---
+Outbound NAT mode: automatic
+
+IPSEC
+-----
+Connection: LAE-to-POM
+  Enabled: Yes
+  IKE version: IKEv2
+  Proposal: aes256-sha256-modp2048
+  MOBIKE: Disabled
+  Local address: 10.0.0.2
+  Remote address: 10.0.0.1
+  Local authentication: PSK | ID 10.0.0.2 | LAE Local PSK
+  Remote authentication: PSK | ID 10.0.0.1 | POM Remote PSK
+  Child SA: LAE-POM LAN Tunnel
+    Mode: tunnel
+    ReqID: 1000
+    ESP proposal: aes256-sha256-modp2048
+    Start action: start
+    DPD action: clear
+    Local protected network: 192.168.20.0/24
+    Remote protected network: 192.168.10.0/24
+    Rekey time: 3600 seconds
+
+Pre-Shared Keys:
+  LAE-to-POM PSK: 10.0.0.2 <-> 10.0.0.1 | Type PSK | Key [REDACTED]
+
+FIREWALL RULES
+--------------
+1. [wan] PASS ICMP (ECHOREQ)
+   Source: 10.0.0.1/32
+   Destination: wanip
+   Description: Allow ping from POM firewall
+2. [wan] PASS UDP
+   Source: 10.0.0.1
+   Destination: wanip:500
+   Description: Allow IPsec IKE from POM
+3. [wan] PASS UDP
+   Source: 10.0.0.1
+   Destination: wanip:4500
+   Description: Allow IPsec NAT-T from POM
+4. [wan] PASS ESP
+   Source: 10.0.0.1
+   Destination: wanip
+   Description: Allow IPsec ESP from POM
+5. [lan] PASS ANY
+   Source: lan
+   Destination: any
+   Description: Default allow LAN to any rule
+6. [lan] PASS ANY
+   Source: lan
+   Destination: any
+   Description: Default allow LAN IPv6 to any rule
+7. [enc0] PASS ANY
+   Source: 192.168.10.0/24
+   Destination: 192.168.20.0/24
+   Description: Allow POM LAN through IPsec
+8. [opt1] PASS ANY
+   Source: opt1
+   Destination: any
+   Description: Allow LAE transit traffic
+9. [opt1] PASS ANY
+   Source: 192.168.20.0/24
+   Destination: 192.168.10.0/24
+   Description: Allow LAE LAN to POM via IPsec
+
+SANITIZATION
+------------
+- Administrator password hash: OMITTED
+- IPsec pre-shared key: REDACTED
+- TLS certificates/certificate blobs: OMITTED
+- Private key material/API keys/OTP seeds: OMITTED

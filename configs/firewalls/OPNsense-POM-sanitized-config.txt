@@ -1,0 +1,111 @@
+OPNsense POM - Sanitized Lab Configuration
+=======================================================
+
+This file is a human-readable, sanitized summary of the OPNsense backup.
+Sensitive values are removed or redacted.
+
+SYSTEM
+------
+Hostname: OPNsense
+Domain: internal
+Web GUI protocol: https
+
+INTERFACES
+----------
+WAN (WAN)
+  Device: vtnet2
+  IPv4: 10.0.0.1/30
+  Enabled: Yes
+LAN (LAN)
+  Device: vtnet0
+  IPv4: 192.168.138.200/24
+  Enabled: Yes
+OPT1 (POM_TRANSIT)
+  Device: vtnet1
+  IPv4: 172.16.10.1/30
+  Enabled: Yes
+
+GATEWAYS
+--------
+VMWARE_NAT: 192.168.138.2 via lan
+  Description: VMware NAT Internet Gateway
+  Default gateway: No
+  Monitoring disabled: Yes
+POM_R3_GW: 172.16.10.2 via opt1
+  Description: Gateway to POM Router R3
+  Default gateway: No
+  Monitoring disabled: Yes
+
+STATIC ROUTES
+-------------
+No persistent static route entries are present in the XML backup.
+Runtime-only lab route used during testing: 192.168.10.0/24 -> 172.16.10.2
+Note: this route was added from the shell during the lab and is not persisted in this backup.
+
+NAT
+---
+Outbound NAT mode: automatic
+
+IPSEC
+-----
+Connection: POM-to-LAE
+  Enabled: Yes
+  IKE version: IKEv2
+  Proposal: aes256-sha256-modp2048
+  MOBIKE: Disabled
+  Local address: 10.0.0.1
+  Remote address: 10.0.0.2
+  Local authentication: PSK | ID 10.0.0.1 | POM Local PSK
+  Remote authentication: PSK | ID 10.0.0.2 | LAE Remote PSK
+  Child SA: POM-LAE LAN Tunnel
+    Mode: tunnel
+    ReqID: 1000
+    ESP proposal: aes256-sha256-modp2048
+    Start action: start
+    DPD action: clear
+    Local protected network: 192.168.10.0/24
+    Remote protected network: 192.168.20.0/24
+    Rekey time: 3600 seconds
+
+Pre-Shared Keys:
+  POM-to-LAE PSK: 10.0.0.1 <-> 10.0.0.2 | Type PSK | Key [REDACTED]
+
+FIREWALL RULES
+--------------
+1. [wan] PASS ICMP (ECHOREQ)
+   Source: 10.0.0.2
+   Destination: wanip
+   Description: Allow ping from LAE firewall
+2. [wan] PASS UDP
+   Source: 10.0.0.2
+   Destination: wanip:500
+   Description: Allow IPsec IKE from LAE
+3. [wan] PASS UDP
+   Source: 10.0.0.2
+   Destination: wanip:4500
+4. [wan] PASS ESP
+   Source: 10.0.0.2
+   Destination: wanip
+5. [lan] PASS ANY
+   Source: lan
+   Destination: any
+   Description: Default allow LAN to any rule
+6. [lan] PASS ANY
+   Source: lan
+   Destination: any
+   Description: Default allow LAN IPv6 to any rule
+7. [enc0] PASS ANY
+   Source: 192.168.20.0/24
+   Destination: 192.168.10.0/24
+   Description: Allow LAE LAN through IPsec
+8. [opt1] PASS ANY
+   Source: 192.168.10.0/24
+   Destination: 192.168.20.0/24
+   Description: Allow POM LAN to LAE via IPsec
+
+SANITIZATION
+------------
+- Administrator password hash: OMITTED
+- IPsec pre-shared key: REDACTED
+- TLS certificates/certificate blobs: OMITTED
+- Private key material/API keys/OTP seeds: OMITTED
