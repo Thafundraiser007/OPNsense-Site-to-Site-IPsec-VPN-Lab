@@ -260,4 +260,8 @@ A successful ping from `192.168.10.10` to `192.168.20.10` confirmed end-to-end r
 
 
 
+
+
+
+
 Production Considerations, this lab demonstrates a fully functional site-to-site IPsec VPN in an EVE-NG environment. In a real-world deployment, each firewall would connect to managed Layer 2 switches to provide LAN connectivity, with VLAN segmentation and support for multiple endpoints. Additional considerations would include centralized monitoring and logging, high availability, secure key management, and least-privilege firewall policies. While this repository focuses on validating IPSec connectivity in a lab, the same design can be expanded for enterprise branch-to-branch networking.
